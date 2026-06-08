@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Easy Beauty</title>
+    <!-- Gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #d4af37; /* Dourado Premium */
+            --primary-dark: #aa8c2c;
+            --primary-light: #f9f5e8;
+            --metallic-gray: #708090; /* Cinza Metalizado */
+            --light-gray: #f4f6f7;
+            --border-color: #e2e7e9;
+            --dark: #2c3e50;
+            --background: #fafafa;
+            --surface: #ffffff;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--dark);
+            padding-bottom: 85px;
+        }
+
+        header {
+            background-color: var(--surface);
+            padding: 18px 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--primary);
+            width: 100%;
+            text-shadow: 0px 1px 1px rgba(0,0,0,0.05);
+        }
+
+        .btn-eye {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 5px;
+            color: var(--metallic-gray);
+        }
+
+        .container {
+            padding: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(112, 128, 144, 0.05);
+        }
+
+        .card h2 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+            color: var(--metallic-gray);
+            border-left: 3px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--metallic-gray);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            background: var(--surface);
+            color: var(--dark);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:active { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-gray { background: var(--light-gray); color: var(--metallic-gray); border: 1px solid var(--border-color); }
+
+        /* Lista de Serviços Cadastrados */
+        .service-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .service-list-item:last-child { border-bottom: none; }
+
+        /* Grade da Agenda */
+        .agenda-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .agenda-slot {
+            display: flex;
+            background: var(--surface);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            min-height: 70px;
+        }
+
+        .slot-time {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 600;
+            width: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .slot-content {
+            flex: 1;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slot-empty {
+            color: #b0b9be;
+            font-style: italic;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .slot-blocked {
+            color: var(--danger);
+            font-style: normal;
+            font-weight: 500;
+            font-size: 0.85rem;
+            background: #fff5f5;
+        }
+
+        .slot-filled { font-size: 0.9rem; }
+        .slot-filled h4 { font-weight: 600; color: var(--dark); }
+        .slot-filled p { font-size: 0.8rem; color: var(--metallic-gray); margin-top: 3px; }
+        .slot-obs { font-size: 0.75rem !important; color: #a0aab0 !important; font-style: italic; }
+
+        .slot-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+        .btn-mini {
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            border-radius: 5px;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Modais */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(44, 62, 80, 0.4);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Painel Financeiro */
+        .stats-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: var(--light-gray);
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card p { font-size: 0.75rem; color: var(--metallic-gray); font-weight: 600; text-transform: uppercase; }
+        .stat-card h3 { font-size: 1.15rem; margin-top: 6px; font-weight: 700; color: var(--dark); }
+
+        .hidden-val {
+            background: #e2e8f0 !important;
+            color: #e2e8f0 !important;
+            border-radius: 4px;
+            display: inline-block;
+            user-select: none;
+        }
+
+        /* Banner Feriado Inteligente */
+        .feriado-container {
+            background: #fff9e6;
+            border: 1px solid #f3e5be;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+            text-align: center;
+        }
+
+        .feriado-title {
+            color: #b08f26;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feriado-switch {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-toggle-feriado {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: white;
+            cursor: pointer;
+        }
+
+        .btn-toggle-feriado.active-open {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .btn-toggle-feriado.active-close {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* Barra de Navegação Inferior */
+        .nav-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: var(--surface);
+            height: 70px;
+            display: flex;
+            border-top: 1px solid var(--border-color);
+            z-index: 500;
+        }
+
+        .nav-item {
+            flex: 1;
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--metallic-gray);
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-icon { font-size: 1.4rem; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="header-title">Easy Beauty</h1>
+        <button class="btn-eye" onclick="togglePrivacidade()">👁️</button>
+    </header>
+
+    <div class="container">
+        
+        <!-- ================= ABA 1: AGENDA DIÁRIA ================= -->
+        <div id="tab-agenda" class="tab-content active">
+            <div class="form-group">
+                <label>Selecione o Dia de Trabalho</label>
+                <input type="date" id="agenda-data-filtro" class="form-control" onchange="mudarDataAgenda()">
+            </div>
+
+            <!-- Controle de Funcionamento no Feriado -->
+            <div id="feriado-block" class="feriado-container">
+                <div id="feriado-texto" class="feriado-title"></div>
+                <div class="feriado-switch">
+                    <button id="btn-feriado-aberto" class="btn-toggle-feriado" onclick="setFuncionamentoFeriado(true)">Sim, manter aberta</button>
+                    <button id="btn-feriado-fechado" class="btn-toggle-feriado" onclick="setFuncionamentoFeriado(false)">Não, fechar agenda</button>
+                </div>
+            </div>
+
+            <div class="agenda-grid" id="agenda-dinamica">
+                <!-- Horários de 30 em 30 min -->
+            </div>
+        </div>
+
+        <!-- ================= ABA 2: FINANCEIRO E SERVIÇOS ================= -->
+        <div id="tab-caixa" class="tab-content">
+            <!-- KPIs Financeiros -->
+            <div class="card">
+                <h2>Resumo do Caixa Aberto</h2>
+                <div class="stats-box">
+                    <div class="stat-card">
+                        <p>Faturamento Diário</p>
+                        <h3 class="money-field" id="cx-dia">R$ 0,00</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Faturamento Mensal</p>
+                        <h3 class="money-field" id="cx-mes">R$ 0,00</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Taxas Maquininha (Mês)</p>
+                        <h3 class="money-field" id="cx-taxas" style="color: var(--danger)">R$ 0,00</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Líquido Recebido (Mês)</p>
+                        <h3 class="money-field" id="cx-liquido" style="color: var(--success)">R$ 0,00</h3>
+                    </div>
+                </div>
+                <canvas id="chartFinancas" width="100" height="60"></canvas>
+            </div>
+
+            <!-- ADICIONAR E GERENCIAR SERVIÇOS -->
+            <div class="card">
+                <h2>Gerenciar Meus Serviços</h2>
+                <form id="form-cadastro-servico" style="margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label>Nome do Serviço</label>
+                        <input type="text" id="srv-nome" class="form-control" placeholder="Ex: Progressiva Orgânica" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Preço Sugerido (R$)</label>
+                        <input type="number" step="0.01" id="srv-preco" class="form-control" placeholder="Ex: 150.00" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="padding: 10px; font-size: 0.8rem;">+ Cadastrar Serviço</button>
+                </form>
+
+                <label class="form-group" style="display:block; margin-bottom: 5px;"><mark style="background:none; color:var(--metallic-gray); font-weight:700; font-size:0.8rem; text-transform:uppercase;">Serviços Ativos</mark></label>
+                <div id="lista-servicos-config">
+                    <!-- Injetados via JS -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= MODAL: NOVO AGENDAMENTO ================= -->
+    <div id="modal-agendar" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom:18px; color: var(--primary);">Novo Agendamento <span id="modal-hora-label" style="font-weight:300;"></span></h2>
+            <form id="form-novo-agendamento">
+                <div class="form-group">
+                    <label>Nome da Cliente *</label>
+                    <input type="text" id="ag-cliente" class="form-control" required placeholder="Ex: Maria Clara">
+                </div>
+                <div class="form-group">
+                    <label>WhatsApp (Opcional)</label>
+                    <input type="tel" id="ag-whats" class="form-control" placeholder="Ex: 11999999999">
+                </div>
+                <div class="form-group">
+                    <label>Serviço</label>
+                    <select id="ag-servico" class="form-control" onchange="atualizarPrecoSugeridoModal()" required>
+                        <!-- Carregado dinamicamente -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Preço Sugerido (R$)</label>
+                    <input type="number" id="ag-preco-sug" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Observações do Atendimento</label>
+                    <textarea id="ag-obs" class="form-control" rows="3" placeholder="Restrições, cor usada, detalhes do cabelo..."></textarea>
+                </div>
+                <div class="row" style="margin-top:20px;">
+                    <button type="button" class="btn btn-gray" onclick="fecharModais()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Agendar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: FINALIZAR ATENDIMENTO ================= -->
+    <div id="modal-finalizar" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom:18px; color:var(--success)">Finalizar Atendimento</h2>
+            <div id="checkout-resumo" style="font-size:0.9rem; margin-bottom:18px; line-height: 1.5; color: var(--dark); background: var(--light-gray); padding: 12px; border-radius: 8px;"></div>
+            
+            <form id="form-checkout">
+                <div class="form-group">
+                    <label>Forma de Pagamento</label>
+                    <select id="cx-forma" class="form-control" onchange="ajustarCamposMaquininha()" required>
+                        <option value="Dinheiro">Dinheiro</option>
+                        <option value="Pix">Pix</option>
+                        <option value="Débito">Cartão de Débito</option>
+                        <option value="Crédito">Cartão de Crédito</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="label-valor-cobrado">Valor Cobrado (R$)</label>
+                    <input type="number" step="0.01" id="cx-val-cobrado" class="form-control" required>
+                </div>
+
+                <div id="div-maquininha" style="display: none; background: #faf8f2; padding: 12px; border: 1px dashed var(--primary); border-radius: 8px; margin-bottom: 14px;">
+                    <div class="form-group">
+                        <label style="color: var(--primary-dark)">Valor Líquido Recebido (Na Conta R$)</label>
+                        <input type="number" step="0.01" id="cx-val-recebido" class="form-control" placeholder="Valor líquido após a taxa">
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:20px;">
+                    <button type="button" class="btn btn-gray" onclick="fecharModais()">Voltar</button>
+                    <button type="submit" class="btn btn-success">Dar Baixa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NAVEGAÇÃO MOBILE -->
+    <nav class="nav-bar">
+        <button class="nav-item active" onclick="navegarAbas('agenda', 'Easy Beauty')">
+            <span class="nav-icon">📅</span>
+            <span>Agenda</span>
+        </button>
+        <button class="nav-item" onclick="navegarAbas('caixa', 'Caixa & Serviços')">
+            <span class="nav-icon">📊</span>
+            <span>Caixa & Gestão</span>
+        </button>
+    </nav>
+
+    <script>
+        const HORARIOS_AGENDA = [
+            "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
+            "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30",
+            "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30",
+            "19:00", "19:30"
+        ];
+
+        // BANCO DE DADOS LOCAL
+        let DB_AGENDAMENTOS = JSON.parse(localStorage.getItem('eb_agendamentos')) || [];
+        let DB_FINANCAS = JSON.parse(localStorage.getItem('eb_financas')) || [];
+        let DB_SERVICOS = JSON.parse(localStorage.getItem('eb_servicos')) || [
+            { id: "1", nome: "Corte Premium", preco: 80.00 },
+            { id: "2", nome: "Escova Modelada", preco: 60.00 },
+            { id: "3", nome: "Manicure & Pedicure", preco: 50.00 }
+        ];
+        // Controle de Feriados configurados pelo usuário { "2026-12-25": "open" ou "closed" }
+        let DB_FERIADOS_STATUS = JSON.parse(localStorage.getItem('eb_feriados_status')) || {};
+
+        let PRIVACIDADE_ATIVADA = false;
+        let HORA_SELECIONADA_MODAL = "";
+        let ATENDIMENTO_CHECKOUT_INDEX = null;
+        let graficoFinancas = null;
+
+        window.onload = function() {
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('agenda-data-filtro').value = hoje;
+            buscarFeriados(hoje.split('-')[0]);
+            renderizarGradeHorarios();
+            renderizarListaServicosConfig();
+            atualizarSelectServicosModal();
+        }
+
+        function togglePrivacidade() {
+            PRIVACIDADE_ATIVADA = !PRIVACIDADE_ATIVADA;
+            document.querySelectorAll('.money-field').forEach(campo => {
+                if(PRIVACIDADE_ATIVADA) campo.classList.add('hidden-val');
+                else campo.classList.remove('hidden-val');
+            });
+            document.querySelector('.btn-eye').innerText = PRIVACIDADE_ATIVADA ? "🙈" : "👁️";
+        }
+
+        function navegarAbas(abaId, titulo) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`tab-${abaId}`).classList.add('active');
+            event.currentTarget.classList.add('active');
+            document.getElementById('header-title').innerText = titulo;
+
+            if(abaId === 'caixa') processarFluxodeCaixa();
+            else if (abaId === 'agenda') renderizarGradeHorarios();
+        }
+
+        // BUSCA DE FERIADOS E CONTROLE DE AGENDA ABERTA/FECHADA
+        function buscarFeriados(ano) {
+            fetch(`https://brasilapi.com.br/api/feriados/v1/${ano}`)
+                .then(response => response.json())
+                .then(feriados => {
+                    window.feriadosBrasil = feriados;
+                    verificarSeE_Feriado();
+                })
+                .catch(err => console.log(err));
+        }
+
+        function verificarSeE_Feriado() {
+            const dataSelecionada = document.getElementById('agenda-data-filtro').value;
+            const containerBlock = document.getElementById('feriado-block');
+            const textoFeriado = document.getElementById('feriado-texto');
+            
+            containerBlock.style.display = "none";
+            document.getElementById('btn-feriado-aberto').className = "btn-toggle-feriado";
+            document.getElementById('btn-feriado-fechado').className = "btn-toggle-feriado";
+
+            if(window.feriadosBrasil) {
+                const feriado = window.feriadosBrasil.find(f => f.date === dataSelecionada);
+                if(feriado) {
+                    textoFeriado.innerText = `✨ Hoje é Feriado: ${feriado.name}. Atender hoje?`;
+                    containerBlock.style.display = "block";
+
+                    // Se não tiver status definido ainda, o padrão será "fechado" para segurança
+                    if(!DB_FERIADOS_STATUS[dataSelecionada]) {
+                        DB_FERIADOS_STATUS[dataSelecionada] = "closed";
+                        localStorage.setItem('eb_feriados_status', JSON.stringify(DB_FERIADOS_STATUS));
+                    }
+
+                    if(DB_FERIADOS_STATUS[dataSelecionada] === "open") {
+                        document.getElementById('btn-feriado-aberto').classList.add('active-open');
+                    } else {
+                        document.getElementById('btn-feriado-fechado').classList.add('active-close');
+                    }
+                }
+            }
+        }
+
+        function setFuncionamentoFeriado(isOpen) {
+            const dataSelecionada = document.getElementById('agenda-data-filtro').value;
+            DB_FERIADOS_STATUS[dataSelecionada] = isOpen ? "open" : "closed";
+            localStorage.setItem('eb_feriados_status', JSON.stringify(DB_FERIADOS_STATUS));
+            
+            verificarSeE_Feriado();
+            renderizarGradeHorarios();
+        }
+
+        function mudarDataAgenda() {
+            verificarSeE_Feriado();
+            renderizarGradeHorarios();
+        }
+
+        // RENDERIZAÇÃO DA GRADE COM VERIFICAÇÃO DE BLOQUEIO DE FERIADO
+        function renderizarGradeHorarios() {
+            const dataFiltro = document.getElementById('agenda-data-filtro').value;
+            const container = document.getElementById('agenda-dinamica');
+            container.innerHTML = "";
+
+            // Verifica se hoje está configurado como fechado (seja feriado ou decisão do usuário)
+            const estaBloqueadoFeriado = DB_FERIADOS_STATUS[dataFiltro] === "closed";
+
+            HORARIOS_AGENDA.forEach(hora => {
+                const agendamento = DB_AGENDAMENTOS.find(a => a.data === dataFiltro && a.hora === hora);
+                let htmlSlot = "";
+
+                if(agendamento) {
+                    const whatsappLink = agendamento.whats ? `<button class="btn-mini btn-success" onclick="abrirWhats('${agendamento.whats}', '${agendamento.cliente}', '${hora}')">📱 WhatsApp</button>` : '';
+                    htmlSlot = `
+                        <div class="agenda-slot" style="border-left: 4px solid ${agendamento.finalizado ? 'var(--success)' : 'var(--primary)'}">
+                            <div class="slot-time">${hora}</div>
+                            <div class="slot-content slot-filled">
+                                <h4>${agendamento.cliente} ${agendamento.finalizado ? '✅' : ''}</h4>
+                                <p>✨ ${agendamento.servico} | R$ ${parseFloat(agendamento.precoSugerido).toFixed(2)}</p>
+                                ${agendamento.obs ? `<p class="slot-obs">📝 ${agendamento.obs}</p>` : ''}
+                                <div class="slot-actions">
+                                    ${!agendamento.finalizado ? `<button class="btn-mini btn-primary" onclick="abrirModalCheckout('${agendamento.id}')">Finalizar</button>` : ''}
+                                    <button class="btn-mini btn-gray" style="color:var(--danger);" onclick="excluirAgendamento('${agendamento.id}')">Remover</button>
+                                    ${whatsappLink}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if(estaBloqueadoFeriado) {
+                    htmlSlot = `
+                        <div class="agenda-slot">
+                            <div class="slot-time">${hora}</div>
+                            <div class="slot-content slot-blocked">
+                                🔒 Agenda Fechada (Feriado)
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    htmlSlot = `
+                        <div class="agenda-slot">
+                            <div class="slot-time">${hora}</div>
+                            <div class="slot-content slot-empty" onclick="abrirModalAgendar('${hora}')">
+                                + Reservar Horário
+                            </div>
+                        </div>
+                    `;
+                }
+                container.innerHTML += htmlSlot;
+            });
+        }
+
+        // GESTÃO DINÂMICA DE SERVIÇOS (CADASTRAR / EXCLUIR)
+        document.getElementById('form-cadastro-servico').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('srv-nome').value;
+            const preco = parseFloat(document.getElementById('srv-preco').value);
+
+            DB_SERVICOS.push({ id: Date.now().toString(), nome, preco });
+            localStorage.setItem('eb_servicos', JSON.stringify(DB_SERVICOS));
+            
+            this.reset();
+            renderizarListaServicosConfig();
+            atualizerSelectServicosModal();
+            alert("Serviço cadastrado com sucesso!");
+        });
+
+        function renderizarListaServicosConfig() {
+            const container = document.getElementById('lista-servicos-config');
+            container.innerHTML = "";
+
+            if(DB_SERVICOS.length === 0) {
+                container.innerHTML = `<p style="font-size:0.8rem; color:var(--metallic-gray); text-align:center;">Nenhum serviço customizado ativo.</p>`;
+                return;
+            }
+
+            DB_SERVICOS.forEach(srv => {
+                container.innerHTML += `
+                    <div class="service-list-item">
+                        <span style="font-size:0.9rem; font-weight:500;">${srv.nome} - <small style="color:var(--primary-dark)">R$ ${srv.preco.toFixed(2)}</small></span>
+                        <button class="btn-mini btn-gray" style="color:var(--danger); padding:3px 8px;" onclick="excluirServicoConfig('${srv.id}')">Excluir</button>
+                    </div>
+                `;
+            });
+        }
+
+        function excluirServicoConfig(id) {
+            if(confirm("Remover este serviço? Ele deixará de aparecer em novas opções de agendamento.")){
+                DB_SERVICOS = DB_SERVICOS.filter(s => s.id !== id);
+                localStorage.setItem('eb_servicos', JSON.stringify(DB_SERVICOS));
+                renderizarListaServicosConfig();
+                atualizerSelectServicosModal();
+            }
+        }
+
+        function atualizerSelectServicosModal() {
+            const select = document.getElementById('ag-servico');
+            select.innerHTML = "";
+            DB_SERVICOS.forEach(srv => {
+                select.innerHTML += `<option value="${srv.nome}" data-preco="${srv.preco}">${srv.nome} - R$ ${srv.preco.toFixed(2)}</option>`;
+            });
+            atualizarPrecoSugeridoModal();
+        }
+
+        function atualizarPrecoSugeridoModal() {
+            const select = document.getElementById('ag-servico');
+            if(select.options.length > 0) {
+                const preco = select.options[select.selectedIndex].getAttribute('data-preco');
+                document.getElementById('ag-preco-sug').value = preco;
+            } else {
+                document.getElementById('ag-preco-sug').value = "";
+            }
+        }
+
+        // LOGICA DE AGENDAMENTOS E CHECKOUT
+        function abrirModalAgendar(hora) {
+            if(DB_SERVICOS.length === 0) {
+                alert("Por favor, cadastre ao menos um serviço na aba 'Caixa & Gestão' antes de realizar agendamentos!");
+                return;
+            }
+            HORA_SELECIONADA_MODAL = hora;
+            document.getElementById('modal-hora-label').innerText = `- às ${hora}`;
+            atualizerSelectServicosModal();
+            document.getElementById('modal-agendar').style.display = "flex";
+        }
+
+        function fecharModais() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = "none");
+            document.getElementById('form-novo-agendamento').reset();
+            document.getElementById('form-checkout').reset();
+        }
+
+        document.getElementById('form-novo-agendamento').addEventListener('submit', function(e){
+            e.preventDefault();
+            const dataFiltro = document.getElementById('agenda-data-filtro').value;
+
+            DB_AGENDAMENTOS.push({
+                id: Date.now().toString(),
+                data: dataFiltro,
+                hora: HORA_SELECIONADA_MODAL,
+                cliente: document.getElementById('ag-cliente').value,
+                whats: document.getElementById('ag-whats').value,
+                servico: document.getElementById('ag-servico').value,
+                precoSugerido: document.getElementById('ag-preco-sug').value,
+                obs: document.getElementById('ag-obs').value,
+                finalizado: false
+            });
+
+            localStorage.setItem('eb_agendamentos', JSON.stringify(DB_AGENDAMENTOS));
+            fecharModais();
+            renderizarGradeHorarios();
+        });
+
+        function excluirAgendamento(id) {
+            if(confirm("Remover este agendamento da grade?")) {
+                DB_AGENDAMENTOS = DB_AGENDAMENTOS.filter(a => a.id !== id);
+                localStorage.setItem('eb_agendamentos', JSON.stringify(DB_AGENDAMENTOS));
+                renderizarGradeHorarios();
+            }
+        }
+
+        function abrirWhats(num, cliente, hora) {
+            const texto = window.encodeURIComponent(`Olá ${cliente}, confirmamos seu horário na Easy Beauty hoje às ${hora}. Aguardamos você!`);
+            window.open(`https://api.whatsapp.com/send?phone=55${num}&text=${texto}`, '_blank');
+        }
+
+        function abrirModalCheckout(id) {
+            const ag = DB_AGENDAMENTOS.find(a => a.id === id);
+            ATENDIMENTO_CHECKOUT_INDEX = DB_AGENDAMENTOS.findIndex(a => a.id === id);
+
+            document.getElementById('checkout-resumo').innerHTML = `
+                <strong>Cliente:</strong> ${ag.cliente}<br>
+                <strong>Serviço:</strong> ${ag.servico}<br>
+                <strong>Valor Padrão Sugerido:</strong> R$ ${parseFloat(ag.precoSugerido).toFixed(2)}
+            `;
+            
+            document.getElementById('cx-val-cobrado').value = ag.precoSugerido;
+            ajustarCamposMaquininha();
+            document.getElementById('modal-finalizar').style.display = "flex";
+        }
+
+        function ajustarCamposMaquininha() {
+            const forma = document.getElementById('cx-forma').value;
+            const divMaq = document.getElementById('div-maquininha');
+            const inputRecebido = document.getElementById('cx-val-recebido');
+
+            if(forma === 'Crédito' || forma === 'Débito') {
+                divMaq.style.display = "block";
+                inputRecebido.required = true;
+            } else {
+                divMaq.style.display = "none";
+                inputRecebido.required = false;
+                inputRecebido.value = "";
+            }
+        }
+
+        document.getElementById('form-checkout').addEventListener('submit', function(e){
+            e.preventDefault();
+            const ag = DB_AGENDAMENTOS[ATENDIMENTO_CHECKOUT_INDEX];
+            const formaPag = document.getElementById('cx-forma').value;
+            const valorCobrado = parseFloat(document.getElementById('cx-val-cobrado').value);
+            
+            let valorRealRecebido = valorCobrado;
+            let taxaDesconto = 0;
+
+            if(formaPag === 'Crédito' || formaPag === 'Débito') {
+                valorRealRecebido = parseFloat(document.getElementById('cx-val-recebido').value);
+                taxaDesconto = valorCobrado - valorRealRecebido;
+            }
+
+            DB_FINANCAS.push({
+                id: Date.now().toString(),
+                data: ag.data,
+                mesAno: ag.data.substring(0, 7),
+                cliente: ag.cliente,
+                servico: ag.servico,
+                forma: formaPag,
+                cobrado: valorCobrado,
+                recebido: valorRealRecebido,
+                taxa: taxaDesconto
+            });
+
+            localStorage.setItem('eb_financas', JSON.stringify(DB_FINANCAS));
+            DB_AGENDAMENTOS[ATENDIMENTO_CHECKOUT_INDEX].finalizado = true;
+            localStorage.setItem('eb_agendamentos', JSON.stringify(DB_AGENDAMENTOS));
+
+            fecharModais();
+            renderizarGradeHorarios();
+            alert("Atendimento enviado ao caixa com sucesso!");
+        });
+
+        // FLUXO DE CAIXA MENSAL AUTOMÁTICO
+        function processarFluxodeCaixa() {
+            const dataFiltro = document.getElementById('agenda-data-filtro').value;
+            const mesAtualFiltro = dataFiltro.substring(0, 7);
+
+            let totalDia = 0;
+            let totalMesCobrado = 0;
+            let totalMesTaxas = 0;
+            let totalMesLiquido = 0;
+            const meiosGeral = { Dinheiro: 0, Pix: 0, Débito: 0, Crédito: 0 };
+
+            DB_FINANCAS.forEach(f => {
+                if(f.data === dataFiltro) totalDia += f.cobrado;
+                if(f.mesAno === mesAtualFiltro) {
+                    totalMesCobrado += f.cobrado;
+                    totalMesTaxas += f.taxa;
+                    totalMesLiquido += f.recebido;
+                    meiosGeral[f.forma] += f.recebido;
+                }
+            });
+
+            document.getElementById('cx-dia').innerText = `R$ ${totalDia.toFixed(2)}`;
+            document.getElementById('cx-mes').innerText = `R$ ${totalMesCobrado.toFixed(2)}`;
+            document.getElementById('cx-taxas').innerText = `R$ ${totalMesTaxas.toFixed(2)}`;
+            document.getElementById('cx-liquido').innerText = `R$ ${totalMesLiquido.toFixed(2)}`;
+
+            if(PRIVACIDADE_ATIVADA) {
+                document.querySelectorAll('.money-field').forEach(c => c.classList.add('hidden-val'));
+            }
+
+            if(graficoFinancas) graficoFinancas.destroy();
+
+            const ctx = document.getElementById('chartFinancas').getContext('2d');
+            graficoFinancas = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Dinheiro', 'Pix', 'Débito', 'Crédito'],
+                    datasets: [{
+                        label: 'Recebido Líquido no Mês (R$)',
+                        data: [meiosGeral.Dinheiro, meiosGeral.Pix, meiosGeral.Débito, meiosGeral.Crédito],
+                        backgroundColor: ['#d4af37', '#708090', '#a6b4c1', '#aa8c2c'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
